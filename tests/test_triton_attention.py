@@ -36,8 +36,9 @@ def test_triton_rejects_cpu_inputs():
         triton_flash_attention(x, x, x)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA GPU required")
 @pytest.mark.parametrize("kwargs", [{"block_m": 48}, {"block_n": 8}])
 def test_triton_rejects_unsupported_tile_sizes(kwargs):
-    x = torch.randn(1, 1, 32, 32)
+    x = torch.randn(1, 1, 32, 32, device="cuda", dtype=torch.float16)
     with pytest.raises(ValueError):
-        triton_flash_attention(x.cuda() if torch.cuda.is_available() else x, x.cuda() if torch.cuda.is_available() else x, x.cuda() if torch.cuda.is_available() else x, **kwargs)
+        triton_flash_attention(x, x, x, **kwargs)
