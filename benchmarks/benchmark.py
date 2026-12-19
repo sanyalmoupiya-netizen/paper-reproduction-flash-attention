@@ -10,9 +10,9 @@ claimed to match the paper's reported speedups.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
-import time
 
 import pandas as pd
 import torch
@@ -58,11 +58,19 @@ def main():
 
     if not torch.cuda.is_available():
         raise SystemExit("CUDA is required. Select a GPU runtime in Colab.")
+    if args.repeats <= 0 or args.warmup < 0:
+        raise SystemExit("--repeats must be positive and --warmup cannot be negative")
+    if args.batch <= 0 or args.heads <= 0 or args.head_dim <= 0:
+        raise SystemExit("--batch, --heads and --head-dim must be positive")
+    if any(n <= 0 for n in args.lengths):
+        raise SystemExit("All sequence lengths must be positive")
 
     device = "cuda"
     dtype = torch.float16
-    print("GPU:", torch.cuda.get_device_name())
-    print("PyTorch:", torch.__version__, "| CUDA:", torch.version.cuda)
+    gpu = torch.cuda.get_device_name(0)
+    triton_version = __import__("triton").__version__
+    print("GPU:", gpu)
+    print("PyTorch:", torch.__version__, "| CUDA:", torch.version.cuda, "| Triton:", triton_version)
     rows = []
 
     for n in args.lengths:
@@ -101,7 +109,24 @@ def main():
     df = pd.DataFrame(rows)
     os.makedirs("results", exist_ok=True)
     df.to_csv("results/benchmark.csv", index=False)
-    print("\nSaved results/benchmark.csv")
+    environment = {
+        "gpu": gpu,
+        "pytorch": torch.__version__,
+        "cuda_runtime": torch.version.cuda,
+        "triton": triton_version,
+        "dtype": str(dtype),
+        "batch": args.batch,
+        "heads": args.heads,
+        "head_dim": args.head_dim,
+        "sequence_lengths": args.lengths,
+        "warmup_iterations": args.warmup,
+        "timed_iterations": args.repeats,
+        "causal": False,
+    }
+    with open("results/environment.json", "w", encoding="utf-8") as f:
+        json.dump(environment, f, indent=2)
+        f.write("\\n")
+    print("\\nSaved results/benchmark.csv and results/environment.json")
     print(df.to_markdown(index=False))
 
 
