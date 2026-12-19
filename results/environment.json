@@ -1,0 +1,15 @@
+{
+  "gpu": "NVIDIA Tesla T4",
+  "pytorch": "2.14.1+cu130",
+  "cuda_runtime": "13.0",
+  "triton": "3.8.0",
+  "dtype": "torch.float16",
+  "batch": 1,
+  "heads": 4,
+  "head_dim": 64,
+  "sequence_lengths": [128, 256, 512, 1024],
+  "warmup_iterations": 10,
+  "timed_iterations": 30,
+  "causal": false,
+  "source": "Executed output saved in notebooks/flashattention_reproduction.ipynb"
+}
