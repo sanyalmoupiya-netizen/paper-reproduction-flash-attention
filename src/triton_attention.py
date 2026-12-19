@@ -127,14 +127,16 @@ def triton_flash_attention(
         raise TypeError("q, k and v must share fp16 or bf16 dtype")
     if not (q.is_contiguous() and k.is_contiguous() and v.is_contiguous()):
         raise ValueError("q, k and v must be contiguous")
-    if block_m <= 0 or block_n <= 0:
-        raise ValueError("block_m and block_n must be positive")
+    if block_m < 16 or block_n < 16:
+        raise ValueError("block_m and block_n must be at least 16")
+    if block_m & (block_m - 1) or block_n & (block_n - 1):
+        raise ValueError("block_m and block_n must be powers of two")
 
     batch, heads, seq_len, head_dim = q.shape
-    if seq_len == 0 or head_dim == 0:
-        raise ValueError("sequence length and head dimension must be non-zero")
-    if head_dim > 128:
-        raise ValueError("this reference kernel supports head_dim <= 128")
+    if batch == 0 or heads == 0 or seq_len == 0 or head_dim == 0:
+        raise ValueError("batch, heads, sequence length and head dimension must be non-zero")
+    if head_dim < 16 or head_dim > 128:
+        raise ValueError("this reference kernel supports 16 <= head_dim <= 128")
 
     out = torch.empty_like(q)
     _flash_attention_forward[(triton.cdiv(seq_len, block_m), batch * heads)](
