@@ -1,0 +1,13 @@
+sequence_length,implementation,latency_ms,peak_allocated_MB,max_abs_error_vs_math_SDPA
+128,PyTorch blockwise reference,2.2975,8.85,0.0001220703125
+128,PyTorch SDPA (math backend),0.3174,9.5,0.0
+128,Triton fused forward,0.1345,8.5,0.00048828125
+256,PyTorch blockwise reference,7.0959,9.22,0.0001220703125
+256,PyTorch SDPA (math backend),0.3133,12.0,0.0
+256,Triton fused forward,0.2534,8.88,0.000244140625
+512,PyTorch blockwise reference,35.0745,10.07,0.0001220703125
+512,PyTorch SDPA (math backend),0.4162,20.38,0.0
+512,Triton fused forward,0.7746,9.62,0.000244140625
+1024,PyTorch blockwise reference,103.9079,11.82,0.0001220703125
+1024,PyTorch SDPA (math backend),1.3658,50.63,0.0
+1024,Triton fused forward,2.4368,11.12,0.0001220703125
