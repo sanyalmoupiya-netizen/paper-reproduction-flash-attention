@@ -36,7 +36,7 @@ Dense scaled dot-product attention is
 Materialising the score and probability matrices requires quadratic intermediate storage in sequence length. FlashAttention processes key/value tiles and maintains per-query-row running statistics:
 
 - $m$: running maximum of the scores,
-- $\\ell$: running normalisation sum,
+- $\ell$: running normalisation sum,
 - $u$: running weighted-value accumulator.
 
 For a new score tile with maximum $m_b$, update:
@@ -51,7 +51,7 @@ m' = \max(m,m_b), \qquad \alpha = e^{m-m'},
 u' = \alpha u + \sum_j e^{s_j-m'}v_j.
 \]
 
-After all key/value tiles have been processed, the output is (u/\ell). The recurrence is mathematically equivalent to dense softmax attention, subject to floating-point rounding.
+After all key/value tiles have been processed, the output is $u/\ell$. The recurrence is mathematically equivalent to dense softmax attention, subject to floating-point rounding.
 
 The IO-awareness insight is to avoid materialising the full attention matrix in high-bandwidth memory and instead reuse small tiles while updating the online statistics.
 
@@ -84,7 +84,7 @@ Measurements from the committed Google Colab run.
 - On this T4 run, the Triton kernel had lower measured latency than the forced math SDPA backend at sequence lengths 128 and 256.
 - At 512 and 1024, the math SDPA backend was faster. This small forward kernel is not universally faster; launch overhead, tile configuration, hardware and sequence length matter.
 - Triton used less peak allocated memory than the math SDPA baseline at every measured length. At length 1024, the recorded values were 11.12 MB versus 50.63 MB.
-- The maximum absolute error of Triton output versus math SDPA was between (1.22\times10^{-4}) and (4.89\times10^{-4}) across the recorded benchmark cases.
+- The maximum absolute error of Triton output versus math SDPA ranged from $1.22 \times 10^{-4}$ to $4.89 \times 10^{-4}$ across the recorded benchmark cases.
 - These are measurements of this implementation and runtime, not the speedups reported in the FlashAttention paper.
 
 Raw data: [`results/benchmark.csv`](results/benchmark.csv) · Environment: [`results/environment.json`](results/environment.json) · Executed notebook: [Google Colab notebook](https://colab.research.google.com/github/sanyalmoupiya-netizen/paper-reproduction-flash-attention/blob/main/notebooks/flashattention_reproduction.ipynb).
@@ -197,7 +197,7 @@ Natural next steps are a backward kernel with recomputation, gradient comparison
 
 A clear way to explain the project:
 
-1. **Problem:** Dense attention materialises an (N \times N) score/probability matrix, creating quadratic intermediate storage and memory traffic.
+1. **Problem:** Dense attention materialises an $N \times N$ score/probability matrix, creating quadratic intermediate storage and memory traffic.
 2. **Insight:** Online softmax combines attention over key/value tiles using a running maximum, normalisation sum and weighted-value accumulator.
 3. **Implementation:** I built a readable PyTorch reference first, then implemented the forward computation as a fused Triton kernel.
 4. **Correctness:** I compared causal and non-causal outputs against PyTorch SDPA, including irregular sequence lengths, and recorded the maximum absolute error.
