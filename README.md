@@ -31,6 +31,10 @@ u' = \alpha u + \sum_j e^{s_j-m'}v_j.
 
 The final output is \(u/\ell\). This online recurrence is algebraically equivalent to dense softmax attention, up to floating-point rounding.
 
+## Google Colab notebook
+
+Open the [Colab reproduction notebook](https://colab.research.google.com/github/sanyalmoupiya-netizen/paper-reproduction-flash-attention/blob/main/notebooks/flashattention_reproduction.ipynb), select a GPU runtime, and run the cells from top to bottom. It installs dependencies, runs tests, checks numerical correctness, benchmarks the implementations, and plots the results.
+
 ## Repository contents
 
 | Path | Purpose |
@@ -40,6 +44,7 @@ The final output is \(u/\ell\). This online recurrence is algebraically equivale
 | `tests/test_attention.py` | Dense-equivalence, causal, validation and layout tests |
 | `tests/test_triton_attention.py` | CUDA/Triton numerical-equivalence tests |
 | `benchmarks/benchmark.py` | Latency and peak allocated-memory comparison |
+| `notebooks/flashattention_reproduction.ipynb` | End-to-end Google Colab workflow |
 
 ## Implementation scope
 
