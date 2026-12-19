@@ -35,11 +35,11 @@ Dense scaled dot-product attention is
 
 Materialising the score and probability matrices requires quadratic intermediate storage in sequence length. FlashAttention processes key/value tiles and maintains per-query-row running statistics:
 
-- (m): running maximum of the scores,
-- (ell): running normalisation sum,
-- (u): running weighted-value accumulator.
+- $m$: running maximum of the scores,
+- $\\ell$: running normalisation sum,
+- $u$: running weighted-value accumulator.
 
-For a new score tile with maximum (m_b), update:
+For a new score tile with maximum $m_b$, update:
 
 \[
 m' = \max(m,m_b), \qquad \alpha = e^{m-m'},
@@ -57,7 +57,7 @@ The IO-awareness insight is to avoid materialising the full attention matrix in 
 
 ## Measured results
 
-<text>Measurements from the committed Google Colab run.</text>
+Measurements from the committed Google Colab run.
 
 **Environment:** NVIDIA Tesla T4 · PyTorch 2.14.1+cu130 · CUDA 13.0 · Triton 3.8.0 · FP16 · batch 1 · 4 heads · head dimension 64 · 10 warm-up iterations · 30 timed iterations · non-causal attention.
 
